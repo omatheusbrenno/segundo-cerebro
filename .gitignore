@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.cerebro/
+.superpowers/
+.env
+.env.*
+!.env.exemplo
+*.credentials.json
+distribuicao/*.zip
+.DS_Store
+Thumbs.db

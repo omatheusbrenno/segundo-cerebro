@@ -1,0 +1,38 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Configurar git para os testes
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.com"
+          git config --global init.defaultBranch main
+      - name: Testes da CLI e do painel (Python)
+        run: python -m unittest discover tests -v
+      - name: Testes das telas (JavaScript)
+        run: node --test tests/web/*.test.mjs
+      - name: Estrutura do cérebro
+        run: python -I bin/cerebrolib/cli.py --raiz . verificar estrutura
+      - name: Nenhum segredo versionado
+        run: python -I bin/cerebrolib/cli.py --raiz . verificar segredos

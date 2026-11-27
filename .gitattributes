@@ -1,0 +1,3 @@
+LOG.md merge=union
+memoria/diario/** merge=union
+**/registro/** merge=union

@@ -1,0 +1,8 @@
+{
+  "assistente": { "nome": "" },
+  "dono": { "nome": "" },
+  "idioma": "pt-BR",
+  "github": { "repositorio": "" },
+  "areas": [],
+  "agenda": { "servidor_mcp": "", "ferramenta": "search_events", "calendarios": [] }
+}
