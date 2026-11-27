@@ -16,6 +16,7 @@ class Executar:
         self.chamadas.append(argv)
 
 
+@unittest.skipUnless(instalar.LINUX, "socket do systemd e atalhos .desktop são só do Linux")
 class TestInstalarPainel(unittest.TestCase):
     def setUp(self):
         self.raiz = repo_valido()
@@ -106,6 +107,7 @@ class TestPainelCli(unittest.TestCase):
             raise urllib.error.URLError(ConnectionRefusedError())
         self.assertEqual(painel_cli.estado(recusa), "parado")
 
+    @unittest.skipUnless(instalar.LINUX, "abrir no login é configurado só no Linux")
     def test_autoabrir_desliga_e_liga(self):
         raiz = repo_valido()
         home = Path(tempfile.mkdtemp())
@@ -117,6 +119,19 @@ class TestPainelCli(unittest.TestCase):
         painel_cli.autoabrir(home, True, raiz)
         self.assertTrue(auto.exists())
         self.assertFalse((home / ".config/cerebro/sem-autoabrir").exists())
+
+
+class TestPainelForaDoLinux(unittest.TestCase):
+    def test_fora_do_linux_so_orienta_e_nao_grava_nada(self):
+        from unittest import mock
+        home = Path(tempfile.mkdtemp())
+        rel = []
+        with mock.patch.object(instalar, "LINUX", False):
+            instalar._painel(repo_valido(), home, rel)
+            msg = painel_cli.autoabrir(home, False, repo_valido())
+        self.assertEqual(rel, ["painel: rode `cerebro painel` para abrir (http://127.0.0.1:47800/)"])
+        self.assertFalse((home / ".config").exists())
+        self.assertIn("só é configurado automaticamente no Linux", msg)
 
 
 class TestEstadoComOutroPrograma(unittest.TestCase):
